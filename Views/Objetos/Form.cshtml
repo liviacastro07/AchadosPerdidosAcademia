@@ -2,28 +2,58 @@
 @{
     var novo = Model.Id == 0;
     var perdido = Model.Tipo == TipoObjeto.Perdido;
+    var temImagem = !string.IsNullOrEmpty(Model.Imagem);
     ViewData["Title"] = novo ? "Registrar objeto" : "Editar objeto";
 }
 
 <h1>@(novo ? (perdido ? "Perdi um objeto" : "Encontrei um objeto") : "Editar objeto")</h1>
 
-<form asp-action="@(novo ? "Criar" : "Editar")" asp-route-id="@(novo ? null : Model.Id.ToString())" method="post">
-    <div asp-validation-summary="All" class="erros"></div>
-    <input type="hidden" asp-for="Tipo" />
+<div class="painel">
+    <form asp-action="@(novo ? "Criar" : "Editar")" asp-route-id="@(novo ? null : Model.Id.ToString())" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="erros"></div>
+        <input type="hidden" asp-for="Tipo" />
+        <input type="hidden" id="removerImagem" name="removerImagem" value="false" />
 
-    <label>Nome do objeto
-        <input asp-for="Nome" maxlength="100" />
-    </label>
-    <label>Descrição
-        <textarea asp-for="Descricao" rows="4" maxlength="500"></textarea>
-    </label>
-    <label>Local
-        <input asp-for="Local" maxlength="120" />
-    </label>
-    <label>@(perdido ? "Data em que perdeu" : "Data em que encontrou")
-        <input asp-for="DataOcorrencia" />
-    </label>
+        <div class="campo">
+            <span class="rotulo">Foto do objeto (opcional)</span>
+            <input type="file" id="arquivoImagem" name="arquivoImagem" class="visualmente-oculto" accept="image/jpeg,image/png,image/webp" />
+            <label for="arquivoImagem" id="area-upload" class="upload @(temImagem ? "tem-imagem" : "")">
+                <img id="previa" alt="Pré-visualização da foto" src="@(temImagem ? Url.Content("~/uploads/" + Model.Imagem) : null)" />
+                <span class="upload-chamada">
+                    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M8 20h10l4-6h20l4 6h10v32H8z" />
+                        <circle cx="32" cy="34" r="9" />
+                    </svg>
+                    <strong>Anexar foto</strong>
+                    <small>JPG, PNG ou WebP, até 5 MB</small>
+                </span>
+            </label>
+            <div id="upload-acoes" class="upload-acoes @(temImagem ? "visivel" : "")">
+                <button type="button" id="remover-imagem" class="perigo">Remover foto</button>
+            </div>
+            <p id="upload-erro" class="upload-erro" role="alert"></p>
+        </div>
 
-    <button type="submit">@(novo ? "Registrar" : "Salvar")</button>
-    <a asp-action="Index">Cancelar</a>
-</form>
+        <div class="campo">
+            <label asp-for="Nome">Nome do objeto</label>
+            <input asp-for="Nome" maxlength="100" />
+        </div>
+        <div class="campo">
+            <label asp-for="Descricao">Descrição</label>
+            <textarea asp-for="Descricao" rows="4" maxlength="500"></textarea>
+        </div>
+        <div class="campo">
+            <label asp-for="Local">Local</label>
+            <input asp-for="Local" maxlength="120" />
+        </div>
+        <div class="campo">
+            <label asp-for="DataOcorrencia">@(perdido ? "Data em que perdeu" : "Data em que encontrou")</label>
+            <input asp-for="DataOcorrencia" />
+        </div>
+
+        <div class="rodape-form">
+            <button type="submit">@(novo ? "Registrar" : "Salvar")</button>
+            <a asp-action="Index">Cancelar</a>
+        </div>
+    </form>
+</div>

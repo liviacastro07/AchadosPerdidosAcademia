@@ -4,19 +4,32 @@
 
 <h1>Entrar</h1>
 
-@if (ViewBag.Erro != null)
-{
-    <p class="erros">@ViewBag.Erro</p>
-}
+<div class="painel">
+    @if (ViewBag.Erro != null)
+    {
+        <p class="erros" role="alert">@ViewBag.Erro</p>
+    }
 
-<form asp-action="Login" method="post">
-    <label>E-mail ou nº de registro
-        <input name="identificador" autofocus required />
-    </label>
-    <label>Senha
-        <input name="senha" type="password" required />
-    </label>
-    <button type="submit">Entrar</button>
-</form>
+    <form asp-action="Login" method="post">
+        <div class="campo">
+            <label for="identificador">E-mail ou nº de registro</label>
+            <input id="identificador" name="identificador" autocomplete="username" autofocus required />
+        </div>
+        <div class="campo">
+            <label for="senha">Senha</label>
+            <div class="senha">
+                <input id="senha" name="senha" type="password" autocomplete="current-password" required />
+                <button type="button" class="olho" data-alternar-senha aria-label="Mostrar senha" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+                        <circle cx="12" cy="12" r="3" />
+                        <path class="corte" d="M3 3l18 18" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <button type="submit">Entrar</button>
+    </form>
 
-<p>Não tem conta? <a asp-action="Cadastro">Cadastre-se</a></p>
+    <p>Não tem conta? <a asp-action="Cadastro">Cadastre-se</a></p>
+</div>

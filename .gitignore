@@ -5,3 +5,5 @@ obj/
 *.user
 *.suo
 appsettings.Local.json
+wwwroot/uploads/*
+!wwwroot/uploads/.gitkeep

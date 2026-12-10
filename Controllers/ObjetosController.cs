@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using AchadosPerdidos.Models;
 using AchadosPerdidos.Repository;
+using AchadosPerdidos.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,11 +13,13 @@ public class ObjetosController : Controller
 {
     private readonly IRepository<Objeto> _objetos;
     private readonly IRepository<SolicitacaoRetirada> _solicitacoes;
+    private readonly ArmazenamentoImagem _imagens;
 
-    public ObjetosController(IRepository<Objeto> objetos, IRepository<SolicitacaoRetirada> solicitacoes)
+    public ObjetosController(IRepository<Objeto> objetos, IRepository<SolicitacaoRetirada> solicitacoes, ArmazenamentoImagem imagens)
     {
         _objetos = objetos;
         _solicitacoes = solicitacoes;
+        _imagens = imagens;
     }
 
     private int UserId => int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
@@ -72,8 +75,15 @@ public class ObjetosController : Controller
         View("Form", new Objeto { Tipo = tipo, DataOcorrencia = DateTime.Today });
 
     [HttpPost]
-    public async Task<IActionResult> Criar([Bind("Tipo,Nome,Descricao,Local,DataOcorrencia")] Objeto objeto)
+    public async Task<IActionResult> Criar([Bind("Tipo,Nome,Descricao,Local,DataOcorrencia")] Objeto objeto, IFormFile? arquivoImagem)
     {
+        if (ModelState.IsValid && arquivoImagem is { Length: > 0 })
+        {
+            var resultado = await _imagens.SalvarAsync(arquivoImagem);
+            if (resultado.Erro != null) ModelState.AddModelError("arquivoImagem", resultado.Erro);
+            else objeto.Imagem = resultado.Nome;
+        }
+
         if (!ModelState.IsValid) return View("Form", objeto);
 
         objeto.UsuarioId = UserId;
@@ -95,16 +105,25 @@ public class ObjetosController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Editar(int id, [Bind("Nome,Descricao,Local,DataOcorrencia")] Objeto dados)
+    public async Task<IActionResult> Editar(int id, [Bind("Nome,Descricao,Local,DataOcorrencia")] Objeto dados, IFormFile? arquivoImagem, bool removerImagem)
     {
         var userId = UserId;
         var objeto = await _objetos.BuscarTodos().FirstOrDefaultAsync(o => o.Id == id && o.UsuarioId == userId);
         if (objeto == null) return NotFound();
 
+        string? novaImagem = null;
+        if (ModelState.IsValid && arquivoImagem is { Length: > 0 })
+        {
+            var resultado = await _imagens.SalvarAsync(arquivoImagem);
+            if (resultado.Erro != null) ModelState.AddModelError("arquivoImagem", resultado.Erro);
+            else novaImagem = resultado.Nome;
+        }
+
         if (!ModelState.IsValid)
         {
             dados.Id = id;
             dados.Tipo = objeto.Tipo;
+            dados.Imagem = objeto.Imagem;
             return View("Form", dados);
         }
 
@@ -112,7 +131,21 @@ public class ObjetosController : Controller
         objeto.Descricao = dados.Descricao;
         objeto.Local = dados.Local;
         objeto.DataOcorrencia = dados.DataOcorrencia;
+
+        // Foto nova substitui a antiga; "remover" apaga sem trocar
+        var imagemAntiga = objeto.Imagem;
+        if (novaImagem != null)
+        {
+            objeto.Imagem = novaImagem;
+        }
+        else if (removerImagem)
+        {
+            objeto.Imagem = null;
+        }
+
         await _objetos.SalvarAsync();
+
+        if (imagemAntiga != objeto.Imagem) _imagens.Excluir(imagemAntiga);
 
         return RedirectToAction("Detalhes", new { id });
     }
@@ -139,8 +172,10 @@ public class ObjetosController : Controller
         var objeto = await _objetos.BuscarTodos().FirstOrDefaultAsync(o => o.Id == id && o.UsuarioId == userId);
         if (objeto == null) return NotFound();
 
+        var imagem = objeto.Imagem;
         _objetos.Excluir(objeto);
         await _objetos.SalvarAsync();
+        _imagens.Excluir(imagem);
 
         return RedirectToAction("Index");
     }

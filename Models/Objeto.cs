@@ -29,6 +29,10 @@ public class Objeto
 
     public StatusObjeto Status { get; set; } = StatusObjeto.Aberto;
 
+    // Nome do arquivo da foto dentro de wwwroot/uploads (null = sem foto)
+    [StringLength(100)]
+    public string? Imagem { get; set; }
+
     public int UsuarioId { get; set; }
     public Usuario? Usuario { get; set; }
 }

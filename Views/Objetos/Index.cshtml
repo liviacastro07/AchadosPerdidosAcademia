@@ -10,39 +10,56 @@
 <h1>@(meus ? "Meus registros" : "Objetos perdidos e encontrados")</h1>
 
 <form method="get" asp-action="Index" class="filtros">
-    <input name="busca" value="@busca" placeholder="Nome, descrição ou local" />
-    <select name="tipo" asp-items="new SelectList(Enum.GetValues<TipoObjeto>(), tipo)">
-        <option value="">Todos os tipos</option>
-    </select>
-    <select name="status" asp-items="new SelectList(Enum.GetValues<StatusObjeto>(), status)">
+    <div class="pilula" role="radiogroup" aria-label="Tipo de registro">
+        <label><input type="radio" name="tipo" value="" class="visualmente-oculto" checked="@(tipo == null)" /><span>Todos</span></label>
+        <label><input type="radio" name="tipo" value="Perdido" class="visualmente-oculto" checked="@(tipo == TipoObjeto.Perdido)" /><span>Perdidos</span></label>
+        <label><input type="radio" name="tipo" value="Encontrado" class="visualmente-oculto" checked="@(tipo == TipoObjeto.Encontrado)" /><span>Encontrados</span></label>
+    </div>
+    <input name="busca" value="@busca" placeholder="Nome, descrição ou local" aria-label="Pesquisar" />
+    <select name="status" aria-label="Situação" asp-items="new SelectList(Enum.GetValues<StatusObjeto>(), status)">
         <option value="">Todas as situações</option>
     </select>
     <label class="check"><input type="checkbox" name="meus" value="true" checked="@meus" /> Só os meus</label>
-    <button type="submit">Pesquisar</button>
+    <button type="submit">Filtrar</button>
 </form>
 
 @if (Model.Count == 0)
 {
-    <p>Nenhum objeto encontrado.</p>
+    <div class="vazio">
+        <p>Nenhum objeto encontrado.</p>
+        <a class="botao" asp-action="Criar" asp-route-tipo="Perdido">Registrar um objeto</a>
+    </div>
 }
 else
 {
-    <table>
-        <thead>
-            <tr><th>Nº</th><th>Objeto</th><th>Tipo</th><th>Local</th><th>Data</th><th>Situação</th></tr>
-        </thead>
-        <tbody>
-            @foreach (var o in Model)
-            {
-                <tr>
-                    <td>@o.Id</td>
-                    <td><a asp-action="Detalhes" asp-route-id="@o.Id">@o.Nome</a></td>
-                    <td>@o.Tipo</td>
-                    <td>@o.Local</td>
-                    <td>@o.DataOcorrencia.ToString("dd/MM/yyyy")</td>
-                    <td>@o.Status</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="grade">
+        @foreach (var o in Model)
+        {
+            <a class="cartao @(o.Status == StatusObjeto.Devolvido ? "devolvido" : "")" asp-action="Detalhes" asp-route-id="@o.Id">
+                <div class="foto">
+                    @if (!string.IsNullOrEmpty(o.Imagem))
+                    {
+                        <img src="@Url.Content("~/uploads/" + o.Imagem)" alt="Foto de @o.Nome" loading="lazy" />
+                    }
+                    else
+                    {
+                        <partial name="_SemFoto" />
+                    }
+                    <div class="selos">
+                        <span class="selo @o.Tipo.ToString().ToLower()">@o.Tipo</span>
+                        @if (o.Status == StatusObjeto.Devolvido)
+                        {
+                            <span class="selo devolvido">Devolvido</span>
+                        }
+                    </div>
+                </div>
+                <div class="corpo">
+                    <span class="numero">Nº @o.Id</span>
+                    <h3>@o.Nome</h3>
+                    <p class="meta">@o.Local</p>
+                    <p class="meta">@o.DataOcorrencia.ToString("dd/MM/yyyy")</p>
+                </div>
+            </a>
+        }
+    </div>
 }
