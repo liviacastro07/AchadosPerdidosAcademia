@@ -1,0 +1,29 @@
+@model Objeto
+@{
+    var novo = Model.Id == 0;
+    var perdido = Model.Tipo == TipoObjeto.Perdido;
+    ViewData["Title"] = novo ? "Registrar objeto" : "Editar objeto";
+}
+
+<h1>@(novo ? (perdido ? "Perdi um objeto" : "Encontrei um objeto") : "Editar objeto")</h1>
+
+<form asp-action="@(novo ? "Criar" : "Editar")" asp-route-id="@(novo ? null : Model.Id.ToString())" method="post">
+    <div asp-validation-summary="All" class="erros"></div>
+    <input type="hidden" asp-for="Tipo" />
+
+    <label>Nome do objeto
+        <input asp-for="Nome" maxlength="100" />
+    </label>
+    <label>Descrição
+        <textarea asp-for="Descricao" rows="4" maxlength="500"></textarea>
+    </label>
+    <label>Local
+        <input asp-for="Local" maxlength="120" />
+    </label>
+    <label>@(perdido ? "Data em que perdeu" : "Data em que encontrou")
+        <input asp-for="DataOcorrencia" />
+    </label>
+
+    <button type="submit">@(novo ? "Registrar" : "Salvar")</button>
+    <a asp-action="Index">Cancelar</a>
+</form>

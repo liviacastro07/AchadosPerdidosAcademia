@@ -1,0 +1,76 @@
+@model ObjetoDetalhesViewModel
+@{
+    var o = Model.Objeto;
+    ViewData["Title"] = o.Nome;
+    var aprovada = Model.Solicitacoes.Any(s => s.Status == StatusSolicitacao.Aprovada);
+    var pendente = Model.Solicitacoes.Any(s => s.Status == StatusSolicitacao.Pendente);
+}
+
+<p><a asp-action="Index">&larr; Voltar</a></p>
+
+<h1>@o.Nome</h1>
+<p><span class="selo">@o.Tipo</span> <span class="selo">@o.Status</span></p>
+<p>@o.Descricao</p>
+
+<dl>
+    <dt>Nº</dt><dd>@o.Id</dd>
+    <dt>Local</dt><dd>@o.Local</dd>
+    <dt>Data</dt><dd>@o.DataOcorrencia.ToString("dd/MM/yyyy")</dd>
+    <dt>Registrado por</dt><dd>@o.Usuario?.Nome</dd>
+    @if (aprovada && o.Usuario != null)
+    {
+        <dt>Contato</dt><dd>@o.Usuario.Email</dd>
+    }
+</dl>
+
+@if (Model.Dono)
+{
+    <h2>Gerenciar</h2>
+    <div class="acoes">
+        <a href="@Url.Action("Editar", new { id = o.Id })">Editar</a>
+
+        <form asp-action="AlterarStatus" asp-route-id="@o.Id" method="post">
+            <button type="submit">@(o.Status == StatusObjeto.Aberto ? "Marcar como devolvido" : "Reabrir")</button>
+        </form>
+
+        <form asp-action="Excluir" asp-route-id="@o.Id" method="post" onsubmit="return confirm('Excluir este registro?');">
+            <button type="submit" class="perigo">Excluir</button>
+        </form>
+    </div>
+}
+else if (o.Status == StatusObjeto.Aberto && !pendente)
+{
+    <h2>Solicitar retirada</h2>
+    <form asp-controller="Solicitacoes" asp-action="Criar" method="post">
+        <input type="hidden" name="objetoId" value="@o.Id" />
+        <label>Mensagem para quem registrou
+            <textarea name="mensagem" rows="3" maxlength="500" required></textarea>
+        </label>
+        <button type="submit">Enviar solicitação</button>
+    </form>
+}
+
+@if (Model.Solicitacoes.Any())
+{
+    <h2>@(Model.Dono ? "Solicitações recebidas" : "Suas solicitações")</h2>
+    @foreach (var s in Model.Solicitacoes)
+    {
+        <div class="solicitacao">
+            @if (Model.Dono)
+            {
+                <p><strong>@s.Solicitante?.Nome</strong> (@s.Solicitante?.Email)</p>
+            }
+            <p>@s.Mensagem</p>
+            <p><span class="selo">@s.Status</span></p>
+
+            @if (Model.Dono && s.Status == StatusSolicitacao.Pendente)
+            {
+                <form asp-controller="Solicitacoes" asp-action="Responder" method="post">
+                    <input type="hidden" name="id" value="@s.Id" />
+                    <button type="submit" name="aprovar" value="true">Aprovar</button>
+                    <button type="submit" name="aprovar" value="false" class="perigo">Recusar</button>
+                </form>
+            }
+        </div>
+    }
+}

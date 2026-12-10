@@ -1,0 +1,87 @@
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #222;
+    background: #f5f5f5;
+    line-height: 1.5;
+}
+
+header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: #1f3a5f;
+}
+
+header a, header .link { color: #fff; text-decoration: none; }
+.marca { font-weight: bold; font-size: 1.2rem; }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+nav form { margin: 0; }
+
+main {
+    max-width: 800px;
+    margin: 24px auto;
+    padding: 0 16px;
+}
+
+a { color: #1f3a5f; }
+h1 { margin-top: 0; }
+
+label { display: block; margin-bottom: 12px; font-weight: bold; }
+label.check { font-weight: normal; }
+
+input, select, textarea {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 8px;
+    font: inherit;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    background: #fff;
+}
+
+input[type="checkbox"] { display: inline; width: auto; margin: 0; }
+
+button {
+    padding: 8px 14px;
+    font: inherit;
+    color: #fff;
+    background: #1f3a5f;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button.perigo { background: #b3261e; }
+button.link { padding: 0; background: none; text-decoration: underline; }
+
+.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.filtros input, .filtros select { width: auto; margin: 0; }
+.filtros label { margin: 0; }
+
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; }
+th { background: #e8e8e8; }
+
+.acoes { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.acoes form { margin: 0; }
+
+.solicitacao { padding: 12px; margin-bottom: 12px; background: #fff; border: 1px solid #ddd; border-radius: 4px; }
+.solicitacao p { margin: 4px 0; }
+.solicitacao form { display: flex; gap: 8px; margin-top: 8px; }
+
+.selo { display: inline-block; padding: 2px 8px; font-size: 0.85rem; background: #e0e0e0; border-radius: 10px; }
+
+.aviso { padding: 10px; background: #e3f2e1; border: 1px solid #9fcf9a; border-radius: 4px; }
+.erros { color: #b3261e; }
+.erros ul { margin: 0 0 12px; padding-left: 20px; }
+
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
+dt { font-weight: bold; }
+dd { margin: 0; }

@@ -1,0 +1,26 @@
+@model CadastroViewModel
+@{
+    ViewData["Title"] = "Cadastrar";
+}
+
+<h1>Criar conta</h1>
+
+<form asp-action="Cadastro" method="post">
+    <div asp-validation-summary="All" class="erros"></div>
+
+    <label>Nome completo
+        <input asp-for="Nome" />
+    </label>
+    <label>Nº de registro
+        <input asp-for="NumeroRegistro" />
+    </label>
+    <label>E-mail
+        <input asp-for="Email" />
+    </label>
+    <label>Senha (mínimo 8 caracteres)
+        <input asp-for="Senha" />
+    </label>
+    <button type="submit">Criar conta</button>
+</form>
+
+<p>Já tem conta? <a asp-action="Login">Entrar</a></p>

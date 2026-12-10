@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Achados e Perdidos</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <header>
+        <a class="marca" asp-controller="Objetos" asp-action="Index">Achados e Perdidos</a>
+        <nav>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Objetos" asp-action="Index">Objetos</a>
+                <a asp-controller="Objetos" asp-action="Index" asp-route-meus="true">Meus registros</a>
+                <a asp-controller="Objetos" asp-action="Criar" asp-route-tipo="Perdido">Perdi algo</a>
+                <a asp-controller="Objetos" asp-action="Criar" asp-route-tipo="Encontrado">Encontrei algo</a>
+                <form asp-controller="Conta" asp-action="Logout" method="post">
+                    <button type="submit" class="link">Sair (@User.Identity.Name)</button>
+                </form>
+            }
+            else
+            {
+                <a asp-controller="Conta" asp-action="Login">Entrar</a>
+                <a asp-controller="Conta" asp-action="Cadastro">Cadastrar</a>
+            }
+        </nav>
+    </header>
+
+    <main>
+        @if (TempData["Msg"] is string msg)
+        {
+            <p class="aviso">@msg</p>
+        }
+        @RenderBody()
+    </main>
+</body>
+</html>
